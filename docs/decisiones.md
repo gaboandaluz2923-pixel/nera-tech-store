@@ -242,3 +242,11 @@ F18, audífonos con cable Infinix (modelo por confirmar), Kieslect KS3E (Ks3 Eli
 - "También tenemos" → "Celulares, audífonos y más" (Gabriel: sonaba mal).
 - Carrusel accesible: flechas y puntos con nombre, diapositivas ocultas con inert, no se mueve solo si el teléfono
   pide menos movimiento, y para de moverse cuando la persona lo toca.
+
+
+## 26 nov 2026 — Lista de precios para el agente de IA de Meta (Neri)
+- El agente de Meta Business Suite (Messenger / Instagram) no lee el catálogo de Commerce Manager: aprende productos
+  y precios de una "lista de precios" (archivo o Hoja de cálculo de Google vinculada).
+- Nueva dirección pública `/feed/precios.csv` (`app/feed/precios.csv/route.ts`): una fila por variante con precio
+  publicado, precio en efectivo, disponibilidad y entrega (24 h / 48 h / agotado), garantía y enlace a la ficha.
+- Una hoja de Google la lee con `IMPORTDATA` y esa hoja se vincula al agente, para que se mantenga al día sola.
