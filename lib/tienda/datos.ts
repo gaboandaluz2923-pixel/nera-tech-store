@@ -549,6 +549,15 @@ export async function catalogo(): Promise<ProductoResumen[]> {
   return leido.lista.map(aResumen);
 }
 
+/** Todos los productos publicados con sus variantes y fotos (para el feed del catálogo de Meta / WhatsApp) */
+export async function catalogoCompleto(): Promise<ProductoDetalle[]> {
+  "use cache";
+  cacheTag(ETIQUETA_CATALOGO);
+  const leido = await leerCatalogo();
+  vida(leido);
+  return leido.lista;
+}
+
 export async function productoPorSlug(slug: string): Promise<ProductoDetalle | null> {
   "use cache";
   cacheTag(ETIQUETA_CATALOGO);

@@ -210,3 +210,14 @@ F18, audífonos con cable Infinix (modelo por confirmar), Kieslect KS3E (Ks3 Eli
   envío gratis y marcaba como pérdida accesorios baratos que sí cobran envío (Gabriel, audífonos Type-C).
 - Ficha: "¿Preferís comprar por WhatsApp? Pedilo aquí" pasa a botón verde WhatsApp (#1DA851, pedido de Gabriel);
   Comprar sigue siendo el único naranja. El mensaje de WhatsApp de comprar y de tasa 0% lleva el enlace de la ficha.
+
+
+## 26 nov 2026 — Feed del catálogo para Meta (agente de IA de WhatsApp)
+- Nueva dirección pública `/feed/meta` (`app/feed/meta/route.ts`): lista en XML todas las variantes publicadas con
+  nombre, precio publicado (y oferta), foto, enlace a la ficha y disponibilidad. Commerce Manager la lee cada hora y
+  mantiene al día el catálogo de WhatsApp, de donde el agente de IA (Meta Business Agent) saca productos y enlaces.
+- El id de cada línea es el id de la variante, el mismo que manda el Pixel.
+- Regla de entrega escrita al inicio de la descripción y en `custom_label_0`: en bodega → menos de 24 horas; del
+  proveedor → menos de 48 horas (se confirma existencia). Lo de bodega va primero. El precio en efectivo va en la
+  descripción. Open Box se declara como "used" (Meta solo acepta new / refurbished / used) y lleva "(Open Box)" en el nombre.
+- Se refresca con el mismo caché del catálogo (al guardar en el panel o al empezar/terminar una oferta).
