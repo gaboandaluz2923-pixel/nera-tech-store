@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BannerCampana } from "@/components/tienda/banner-campana";
 import { BarraConfianza } from "@/components/tienda/confianza";
-import { mesesAccesorio, mesesCelular, mesesGarantia, textoPlazos } from "@/lib/tienda/garantia";
+import { mesesCelular, mesesGarantia, textoPlazos } from "@/lib/tienda/garantia";
 import { TarjetaProducto } from "@/components/tienda/tarjeta-producto";
 import { IconoWhatsApp } from "@/components/tienda/whatsapp-flotante";
-import { campanaDestacada, catalogo, combosDestacados, configTienda } from "@/lib/tienda/datos";
+import { campanaDestacada, catalogo, combosDestacados, configTienda, productosPorSlugs } from "@/lib/tienda/datos";
+import { BannerInicio } from "@/components/tienda/banner-inicio";
+import { BANNER_INICIO, RELOJES_MENOS_40, SLUGS_INICIO, armarBanner, relojesDisponibles } from "@/lib/tienda/inicio";
 import { CombosInicio } from "@/components/tienda/combos-inicio";
-import { CATEGORIAS, dondeContraEntrega } from "@/lib/tienda/formato";
+import { CATEGORIAS, dondeContraEntrega, usd } from "@/lib/tienda/formato";
 import { enlaceWhatsAppA } from "@/lib/whatsapp";
 import { SITE_URL } from "@/lib/url-sitio";
 
@@ -19,11 +21,12 @@ const REDES = [
 ];
 
 export default async function Inicio() {
-  const [productos, c, campana, combos] = await Promise.all([
+  const [productos, c, campana, combos, destacados] = await Promise.all([
     catalogo(),
     configTienda(),
     campanaDestacada(),
     combosDestacados(),
+    productosPorSlugs(SLUGS_INICIO),
   ]);
   const meses = c.tasaCero.meses;
   const disponibles = productos.filter((p) => p.disponibilidad !== "agotado");
@@ -47,11 +50,11 @@ export default async function Inicio() {
     };
   }).filter((cat) => cat.cantidad > 0);
 
-  const precioMinCel = Math.min(
-    ...productos
-      .filter((p) => p.categoria === "celulares")
-      .map((p) => p.precioDesde),
-    Number.POSITIVE_INFINITY,
+  // Relojes primero (26 nov 2026): banner en carrusel, todos los relojes disponibles y los de menos de $40
+  const banner = armarBanner(BANNER_INICIO, destacados, c.descuentoSinTarjeta);
+  const relojes = relojesDisponibles(productos);
+  const menos40 = RELOJES_MENOS_40.map((r) => ({ ...r, p: destacados.find((p) => p.slug === r.slug) })).filter(
+    (r): r is typeof r & { p: NonNullable<typeof r.p> } => Boolean(r.p) && r.p!.disponibilidad !== "agotado",
   );
 
   // Datos de la empresa para Google: une el sitio con Instagram, TikTok y Facebook (búsquedas por "Nera Tech")
@@ -83,7 +86,75 @@ export default async function Inicio() {
           __html: JSON.stringify(empresaLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* 1. Campaña vigente (ej. Octubre Naranja) o, si no hay, qué vendemos y qué hacer (StoryBrand) */}
+      {!campana ? <h1 className="sr-only">Relojes inteligentes, celulares y accesorios en El Salvador, con pago al recibir</h1> : null}
+      {/* 1. Banner en carrusel: los relojes que impulsamos y los audífonos (lib/tienda/inicio.ts) */}
+      <BannerInicio diapositivas={banner} />
+
+      <BarraConfianza
+        mesesGarantia={mesesCelular(c.garantia)}
+        hasta
+        textoGarantia={`Por escrito: ${textoPlazos(c.garantia)}`}
+      />
+
+      {/* 2. Todos los relojes disponibles: primero los que impulsamos */}
+      {relojes.length ? (
+        <section aria-labelledby="t-relojes" id="relojes">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 id="t-relojes" className="text-2xl font-extrabold tracking-tight">
+                Elegí tu reloj
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Funcionan con Android y con iPhone. Los de bodega te llegan en menos de 24 horas.
+              </p>
+            </div>
+            <Link href="/relojes" className="shrink-0 text-sm font-medium text-primary hover:underline">
+              Ver todos
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {relojes.map((p) => (
+              <TarjetaProducto key={p.id} p={p} mesesTasaCero={meses} efectivoPct={c.descuentoSinTarjeta} conResumen />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {menos40.length >= 2 ? (
+        <section aria-labelledby="t-menos40" className="rounded-2xl bg-marca/10 p-5 sm:p-8">
+          <p className="text-xs font-bold tracking-widest text-primary uppercase">Por menos de $40</p>
+          <h2 id="t-menos40" className="mt-1 mb-4 text-2xl font-extrabold tracking-tight">
+            ¿Cuál es el tuyo?
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {menos40.map(({ slug, para, p }) => (
+              <li key={slug}>
+                <Link
+                  href={`/producto/${slug}`}
+                  className="flex items-center gap-3 rounded-xl bg-white p-3 transition-shadow hover:shadow-md sm:flex-col sm:items-start"
+                >
+                  <span className="relative size-16 shrink-0 sm:aspect-square sm:size-auto sm:w-full">
+                    {p.imagen ? (
+                      <Image src={p.imagen.url} alt={p.imagen.alt} fill sizes="(min-width: 640px) 300px, 64px" className="object-contain" />
+                    ) : null}
+                  </span>
+                  <span className="flex flex-1 flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-primary">{para}</span>
+                    <span className="font-semibold">{p.nombre}</span>
+                    {p.resumen ? <span className="hidden text-sm text-muted-foreground sm:block">{p.resumen}</span> : null}
+                  </span>
+                  <span className="text-lg font-extrabold">{usd(p.precioDesde)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Los tres miden tu ritmo cardíaco, tu oxígeno y tu sueño, y funcionan con Android y con iPhone.
+          </p>
+        </section>
+      ) : null}
+
+      {/* 3. Campaña vigente (ej. Octubre Naranja) y combos */}
       {campana ? (
         <>
           <BannerCampana
@@ -111,125 +182,9 @@ export default async function Inicio() {
             </section>
           ) : null}
         </>
-      ) : (
-        <section className="overflow-hidden rounded-2xl bg-marca-oscuro px-6 py-10 text-white sm:px-10 sm:py-14">
-          <p className="text-sm font-semibold tracking-wide text-marca uppercase">
-            Nera Tech · El Salvador
-          </p>
-          <h1 className="mt-3 max-w-2xl text-3xl leading-tight font-bold sm:text-5xl">
-            Celulares nuevos al mejor precio, entregados en tu puerta.
-          </h1>
-          <p className="mt-4 max-w-xl text-white/75 sm:text-lg">
-            Equipos sellados con garantía de {mesesCelular(c.garantia)} meses ({mesesAccesorio(c.garantia)} en
-            accesorios). Pagás al recibir {dondeContraEntrega(c.contraEntrega)};
-            también con tarjeta, transferencia o tasa 0%.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button
-              size="lg"
-              className="h-12 px-6 text-base"
-              nativeButton={false}
-              render={<Link href="/celulares" />}
-            >
-              {Number.isFinite(precioMinCel)
-                ? `Ver celulares desde $${Math.floor(precioMinCel)}`
-                : "Ver celulares"}
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 border-white/30 bg-transparent px-6 text-base text-white hover:bg-white/10 hover:text-white"
-              nativeButton={false}
-              render={
-                <a
-                  href={enlaceWhatsAppA(
-                    c.whatsapp,
-                    "Hola, quiero que me ayuden a elegir un celular. [inicio]",
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-            >
-              <IconoWhatsApp className="size-5" />
-              Te ayudamos a elegir
-            </Button>
-          </div>
-        </section>
-      )}
+      ) : null}
       {!campana ? <CombosInicio combos={combos} descuentoSinTarjeta={c.descuentoSinTarjeta} /> : null}
-
-      <BarraConfianza
-        mesesGarantia={mesesCelular(c.garantia)}
-        hasta
-        textoGarantia={`Por escrito: ${textoPlazos(c.garantia)}`}
-      />
-
-      {/* 2. Categorías */}
-      {categorias.length > 1 ? (
-        <section aria-labelledby="t-categorias">
-          <h2 id="t-categorias" className="mb-4 text-xl font-bold">
-            Categorías
-          </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {categorias.map((cat) => (
-              <li key={cat.slug}>
-                <Link
-                  href={`/${cat.slug}`}
-                  className="flex items-center gap-3 rounded-xl border p-3 transition-shadow hover:shadow-md"
-                >
-                  <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-white">
-                    {cat.imagen ? (
-                      <Image
-                        src={cat.imagen.url}
-                        alt=""
-                        fill
-                        sizes="56px"
-                        className="object-contain p-1"
-                      />
-                    ) : null}
-                  </span>
-                  <span>
-                    <span className="block font-semibold">{cat.nombre}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {cat.cantidad} productos
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {/* 3. Lo más pedido */}
-      {masPedidos.length ? (
-        <section aria-labelledby="t-mas-pedidos">
-          <div className="mb-4 flex items-end justify-between">
-            <h2 id="t-mas-pedidos" className="text-xl font-bold">
-              Los más pedidos
-            </h2>
-            <Link
-              href="/celulares"
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Ver todos
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {masPedidos.map((p, i) => (
-              <TarjetaProducto
-                key={p.id}
-                p={p}
-                mesesTasaCero={meses}
-                prioridad={i < 2}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* 4. Cómo comprar: el plan de 3 pasos */}
+      {/* 4. Cómo comprar: el plan de 3 pasos y ayuda por WhatsApp */}
       <section
         aria-labelledby="t-como"
         className="rounded-2xl bg-muted/50 p-6 sm:p-8"
@@ -265,7 +220,88 @@ export default async function Inicio() {
             </li>
           ))}
         </ol>
+        <Button
+          size="lg"
+          className="mt-6 h-12 bg-[#1DA851] px-6 text-base text-white hover:bg-[#178F44]"
+          nativeButton={false}
+          render={
+            <a
+              href={enlaceWhatsAppA(c.whatsapp, "Hola, quiero que me ayuden a elegir un reloj. [inicio]")}
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+          }
+        >
+          <IconoWhatsApp className="size-5" />
+          ¿Dudas? Te ayudamos a elegir
+        </Button>
       </section>
+
+      {/* 5. Todo lo demás: categorías, lo más pedido y lo recién llegado */}
+      {categorias.length > 1 ? (
+        <section aria-labelledby="t-categorias">
+          <h2 id="t-categorias" className="text-xl font-bold">
+            Celulares, audífonos y más
+          </h2>
+          <p className="mb-4 text-sm text-muted-foreground">Con la misma garantía y pago al recibir.</p>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {categorias.map((cat) => (
+              <li key={cat.slug}>
+                <Link
+                  href={`/${cat.slug}`}
+                  className="flex items-center gap-3 rounded-xl border p-3 transition-shadow hover:shadow-md"
+                >
+                  <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-white">
+                    {cat.imagen ? (
+                      <Image
+                        src={cat.imagen.url}
+                        alt=""
+                        fill
+                        sizes="56px"
+                        className="object-contain p-1"
+                      />
+                    ) : null}
+                  </span>
+                  <span>
+                    <span className="block font-semibold">{cat.nombre}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {cat.cantidad} productos
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* Lo más pedido */}
+      {masPedidos.length ? (
+        <section aria-labelledby="t-mas-pedidos">
+          <div className="mb-4 flex items-end justify-between">
+            <h2 id="t-mas-pedidos" className="text-xl font-bold">
+              Los más pedidos
+            </h2>
+            <Link
+              href="/celulares"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Ver todos
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {masPedidos.map((p, i) => (
+              <TarjetaProducto
+                key={p.id}
+                p={p}
+                mesesTasaCero={meses}
+                prioridad={i < 2}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
 
       {recientes.length ? (
         <section aria-labelledby="t-recientes">
