@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { DiapositivaTienda, ProductoBanner } from "@/lib/tienda/inicio";
-import { TEXTO_DISPONIBILIDAD, usd } from "@/lib/tienda/formato";
+import { usd } from "@/lib/tienda/formato";
 
 // Banner del inicio en carrusel (26 nov 2026): cada diapositiva es un reloj con sus colores o un grupo de productos.
 // Cambia solo cada 6 segundos hasta que la persona toca algo; no se mueve solo si el teléfono pide menos movimiento.
@@ -120,7 +120,7 @@ function DiapositivaProducto({ d, primera }: { d: Extract<DiapositivaTienda, { t
       <div className="flex flex-col gap-3">
         <Etiqueta>{d.etiqueta}</Etiqueta>
         <h2 className={tituloClase}>{d.titulo}</h2>
-        <p className="text-white/80 sm:text-lg">{d.texto}</p>
+        <p className="hidden text-white/80 sm:block sm:text-lg">{d.texto}</p>
         <p className="flex items-baseline gap-2.5">
           <span className="text-3xl font-extrabold">{usd(p.precio)}</span>
           <span className="text-sm text-white/80">{usd(p.efectivo)} pagando en efectivo</span>
@@ -141,7 +141,7 @@ function DiapositivaProducto({ d, primera }: { d: Extract<DiapositivaTienda, { t
           Comprar · {usd(p.precio)}
         </Link>
       </div>
-      <Link href={`/producto/${p.slug}`} className="relative flex min-h-56 items-center justify-center rounded-xl bg-white p-3 sm:min-h-72" tabIndex={-1} aria-hidden="true">
+      <Link href={`/producto/${p.slug}`} className="relative flex min-h-48 items-center justify-center rounded-xl bg-white p-3 sm:min-h-72" tabIndex={-1} aria-hidden="true">
         {p.imagen ? (
           d.fotoPropia && p.imagen.ancho && p.imagen.alto ? (
             <Image
@@ -150,7 +150,7 @@ function DiapositivaProducto({ d, primera }: { d: Extract<DiapositivaTienda, { t
               width={p.imagen.ancho}
               height={p.imagen.alto}
               sizes="(min-width: 640px) 520px, 90vw"
-              className="h-auto w-full max-w-[560px] object-contain"
+              className="h-auto max-h-48 w-full max-w-[560px] object-contain sm:max-h-none"
               priority={primera}
             />
           ) : (
@@ -168,7 +168,7 @@ function DiapositivaGrupo({ d }: { d: Extract<DiapositivaTienda, { tipo: "grupo"
     <div className="flex flex-col gap-3">
       <Etiqueta>{d.etiqueta}</Etiqueta>
       <h2 className={tituloClase}>{d.titulo}</h2>
-      {d.texto ? <p className="text-white/80 sm:text-lg">{d.texto}</p> : null}
+      {d.texto ? <p className="hidden text-white/80 sm:block sm:text-lg">{d.texto}</p> : null}
       <div className={`mt-1 grid gap-2.5 ${cuatro ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
         {d.productos.map((p) => (
           <TarjetaBanner key={p.slug} p={p} />
@@ -190,14 +190,14 @@ function TarjetaBanner({ p }: { p: ProductoBanner }) {
       href={`/producto/${p.slug}`}
       className={`flex flex-col gap-1 rounded-xl bg-white p-2.5 text-foreground sm:p-3 ${p.resaltado ? "ring-3 ring-[#FF8A3D] ring-inset" : ""}`}
     >
-      <span className={`self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.disponibilidad === "bodega" ? "bg-green-50 text-green-800" : "bg-muted text-muted-foreground"}`}>
-        {TEXTO_DISPONIBILIDAD[p.disponibilidad].corto}
+      <span className={`self-start whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold sm:px-2 sm:text-[11px] ${p.disponibilidad === "bodega" ? "bg-green-50 text-green-800" : "bg-muted text-muted-foreground"}`}>
+        {p.disponibilidad === "bodega" ? "Llega en 24 h" : "Llega en 48 h"}
       </span>
-      <span className="relative block aspect-square w-full">
+      <span className="relative block h-24 w-full sm:h-40">
         {p.imagen ? <Image src={p.imagen.src} alt={p.imagen.alt} fill sizes="(min-width: 640px) 220px, 40vw" className="object-contain p-1" /> : null}
       </span>
-      <span className="text-[13px] leading-snug font-semibold sm:text-sm">{p.nombre}</span>
-      {p.gancho ? <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">{p.gancho}</span> : null}
+      <span className="line-clamp-2 text-[13px] leading-snug font-semibold sm:text-sm">{p.nombre}</span>
+      {p.gancho ? <span className="hidden text-xs leading-snug text-muted-foreground sm:line-clamp-2">{p.gancho}</span> : null}
       <span className="mt-auto text-lg font-extrabold">{usd(p.precio)}</span>
     </Link>
   );

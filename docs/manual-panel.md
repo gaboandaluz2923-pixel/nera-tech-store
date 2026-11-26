@@ -55,6 +55,33 @@ operador no se pueden leer costos ni cambiar precios por ningún lado.
   confirmar), ya sin las comisiones. **Ver los pedidos** abre la lista Pedidos → *Dinero por recibir*.
 - Los administradores ven abajo **Avance del proyecto** (las fases).
 
+## La página de inicio de la tienda (lo que ve el cliente)
+Desde el 26 de noviembre de 2026 el inicio pone primero los relojes inteligentes:
+
+1. **Banner en carrusel** (fondo oscuro, arriba). Pasa solo cada 6 segundos y se puede mover con las flechas, los
+   puntos o deslizando el dedo. Tiene 4 diapositivas:
+   - *Xiaomi Redmi Watch 6 Active*: foto de los tres colores juntos (negro, plateado, naranja), precio con tarjeta y en
+     efectivo, y qué colores están en bodega.
+   - *HONOR CHOICE Watch 2 Pro*: blanco y negro, "Se ve de más. Cuesta menos."
+   - *Smartwatch por menos de $40*: Smart Band 11 Active, Watch 2i y HUAWEI Band 10.
+   - *Audífonos*: Redmi Buds 8 Lite (con borde naranja) y tres JBL.
+   El texto de los colores se arma solo: "Naranja en bodega: entrega en menos de 24 h. Negro y plateado: consultá
+   disponibilidad." Un producto oculto o agotado no sale; si un reloj del banner se agota, su diapositiva desaparece
+   hasta que vuelva a haber.
+2. **Barra de confianza** (pagás al recibir, garantía, sellados, envío).
+3. **Elegí tu reloj**: todos los relojes publicados con existencia (bodega o proveedor). Primero los que estamos
+   impulsando, en este orden: Redmi Watch 6 Active, Smart Band 11 Active, Redmi Watch 6 Lite, HONOR Watch 2 Pro,
+   HUAWEI Band 10, HONOR Watch 2i; después los demás, del más barato al más caro. Cada tarjeta dice el precio en
+   efectivo.
+4. **¿Cuál es el tuyo? Por menos de $40**: los mismos tres del video comparativo, con para quién es cada uno.
+5. La campaña de envío gratis (si hay una activa) y los combos.
+6. **Comprar es así de fácil**: los 3 pasos y el botón verde "¿Dudas? Te ayudamos a elegir" (WhatsApp).
+7. **Celulares, audífonos y más**: las categorías, los más pedidos y lo recién llegado.
+
+Qué productos salen en el banner, sus textos y el orden de los relojes no se cambian desde el panel: están en
+`lib/tienda/inicio.ts`. Pedíselo a Claude ("cambiá la diapositiva del banner por…"). Los precios, la existencia y
+las fotos sí salen del panel (Precios, Inventario, Catálogo).
+
 ## Configuración
 Datos del negocio que ve el cliente. Cada recuadro muestra lo que está guardado; tocá **Editar**, cambiá y
 **Guardar**. El cambio se ve en la tienda al instante:

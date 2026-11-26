@@ -228,3 +228,17 @@ F18, audífonos con cable Infinix (modelo por confirmar), Kieslect KS3E (Ks3 Eli
   con `use cache` y Cache Components, que este sitio usa) y eslint-config-next a la misma versión.
 - `npm audit fix` para el resto (zod, undici, body-parser, hono, qs y otras dependencias internas): solo
   actualizaciones compatibles, sin cambios de versión mayor. `npm audit` queda en 0 vulnerabilidades.
+
+## 26 nov 2026 — Inicio con relojes primero
+- Gabriel: lo que brilla en el inicio son los relojes inteligentes que queremos impulsar (pauta en TikTok con videos
+  de Gabriela); todo lo demás va después. Propuesta aprobada en un lienzo de diseño antes de construir.
+- Banner en carrusel (components/tienda/banner-inicio.tsx) con 4 diapositivas configuradas en lib/tienda/inicio.ts:
+  Redmi Watch 6 Active (sus 3 colores aunque no los tengamos), HONOR Watch 2 Pro, "Smartwatch por menos de $40" y
+  audífonos (Redmi Buds 8 Lite + los JBL disponibles que más dejan). Precio y disponibilidad salen del catálogo; un
+  producto oculto o agotado no aparece. Reemplaza el banner "Celulares nuevos al mejor precio".
+- Orden de los relojes = ganancia en efectivo por venta (Precios, 26 nov): Watch 6 Active $11.99, Smart Band 11
+  $7.68, Watch 6 Lite $5.85, Watch 2 Pro $5.30, Band 10 $4.23, Watch 2i $4.23. Es una lista fija (RELOJES_PRIMERO),
+  no un cálculo en vivo: el inicio es público y no lee costos.
+- "También tenemos" → "Celulares, audífonos y más" (Gabriel: sonaba mal).
+- Carrusel accesible: flechas y puntos con nombre, diapositivas ocultas con inert, no se mueve solo si el teléfono
+  pide menos movimiento, y para de moverse cuando la persona lo toca.
