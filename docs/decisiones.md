@@ -221,3 +221,10 @@ F18, audífonos con cable Infinix (modelo por confirmar), Kieslect KS3E (Ks3 Eli
   proveedor → menos de 48 horas (se confirma existencia). Lo de bodega va primero. El precio en efectivo va en la
   descripción. Open Box se declara como "used" (Meta solo acepta new / refurbished / used) y lleva "(Open Box)" en el nombre.
 - Se refresca con el mismo caché del catálogo (al guardar en el panel o al empezar/terminar una oferta).
+
+
+## 26 nov 2026 — Actualización de seguridad de dependencias
+- Next.js 16.4.3 → 16.4.6 (corrige 7 avisos de seguridad de las versiones 16.0.0–16.4.4, entre ellos fugas de caché
+  con `use cache` y Cache Components, que este sitio usa) y eslint-config-next a la misma versión.
+- `npm audit fix` para el resto (zod, undici, body-parser, hono, qs y otras dependencias internas): solo
+  actualizaciones compatibles, sin cambios de versión mayor. `npm audit` queda en 0 vulnerabilidades.
