@@ -17,11 +17,17 @@ export function TarjetaProducto({
   mesesTasaCero,
   comparar = false,
   prioridad = false,
+  efectivoPct,
+  conResumen = false,
 }: {
   p: ProductoResumen;
   mesesTasaCero: number;
   comparar?: boolean;
   prioridad?: boolean;
+  /** Muestra el precio pagando en efectivo (% de descuento sin tarjeta) */
+  efectivoPct?: number;
+  /** Muestra la frase corta del producto debajo del nombre */
+  conResumen?: boolean;
 }) {
   const etiqueta = p.colecciones.map((c) => ETIQUETAS[c]).find(Boolean);
   const agotado = p.disponibilidad === "agotado";
@@ -60,6 +66,7 @@ export function TarjetaProducto({
           ) : null}
         </div>
         <h3 className="text-sm leading-snug font-semibold">{p.nombre}</h3>
+        {conResumen && p.resumen ? <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.resumen}</p> : null}
         {p.almacenamientos.length ? (
           <p className="mt-0.5 text-xs text-muted-foreground">
             {[...p.almacenamientos].sort((a, b) => a - b).map(formatoAlmacenamiento).join(" · ")}
@@ -73,6 +80,11 @@ export function TarjetaProducto({
               <span className="ml-1.5 text-sm font-normal text-muted-foreground line-through">{usd(p.precioDesdeRegular)}</span>
             ) : null}
           </p>
+          {!agotado && efectivoPct ? (
+            <p className="text-xs text-muted-foreground">
+              {usd(Math.round(p.precioDesde * (1 - efectivoPct / 100) * 100) / 100)} en efectivo
+            </p>
+          ) : null}
           {!agotado && p.precioDesde >= 100 ? (
             <p className="text-xs text-muted-foreground">
               o {mesesTasaCero} cuotas de {usd(cuota(p.precioDesde, mesesTasaCero))} tasa 0%
